@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío de Fracciones Heterogéneas — Wise House School</title>
+<style>
+  :root{
+    --azul:#2C3E82;
+    --verde:#1F8A70;
+    --morado:#7A3FA0;
+    --naranja:#D9762B;
+    --celeste:#2C7BC9;
+    --bg:#F4F6FB;
+    --rojo:#D14343;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Verdana, Arial, sans-serif;
+    background:linear-gradient(135deg,#EAF1FB 0%, #F7EEFB 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+  }
+  .card{
+    background:#fff;
+    width:100%;
+    max-width:560px;
+    border-radius:20px;
+    box-shadow:0 12px 30px rgba(44,62,130,0.18);
+    overflow:hidden;
+  }
+  header{
+    background:var(--azul);
+    color:#fff;
+    padding:18px 22px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 4px 0;
+    font-size:1.25rem;
+  }
+  header p{
+    margin:0;
+    font-size:0.8rem;
+    opacity:0.85;
+  }
+  .content{
+    padding:24px 22px 28px;
+  }
+  /* --- START SCREEN --- */
+  #start-screen p{
+    text-align:center;
+    color:#444;
+    line-height:1.5;
+  }
+  .btn{
+    display:block;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:var(--verde);
+    color:#fff;
+    font-size:1.05rem;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:14px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 6px 14px rgba(31,138,112,0.35);}
+  .btn:active{transform:translateY(0);}
+  .btn.secondary{background:var(--celeste);}
+  .btn.retry{background:var(--morado);}
+
+  /* --- HUD --- */
+  #hud{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    font-size:0.85rem;
+    color:#555;
+    font-weight:600;
+  }
+  #hud span.streak{color:var(--naranja);}
+  .progress-bar{
+    height:8px;
+    background:#E5E9F5;
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--celeste);
+    width:0%;
+    transition:width .3s ease;
+  }
+
+  /* --- QUESTION --- */
+  #question-text{
+    font-size:1.08rem;
+    font-weight:600;
+    color:#222;
+    margin-bottom:18px;
+    line-height:1.45;
+  }
+  .badge{
+    display:inline-block;
+    font-size:0.68rem;
+    font-weight:700;
+    color:#fff;
+    background:var(--morado);
+    padding:3px 9px;
+    border-radius:20px;
+    margin-bottom:10px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .option-btn{
+    text-align:left;
+    padding:13px 16px;
+    border-radius:12px;
+    border:2px solid #DDE3F0;
+    background:#FBFCFE;
+    font-size:1rem;
+    color:#222;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .option-btn:hover{border-color:var(--celeste); background:#EEF4FC;}
+  .option-btn.correct{
+    background:#E4F7EE;
+    border-color:var(--verde);
+    color:#0F5A45;
+    font-weight:700;
+  }
+  .option-btn.incorrect{
+    background:#FBEAEA;
+    border-color:var(--rojo);
+    color:#8A2323;
+    font-weight:700;
+  }
+  .option-btn:disabled{cursor:default;}
+
+  .numeric-row{
+    display:flex;
+    gap:10px;
+  }
+  .numeric-row input{
+    flex:1;
+    padding:12px 14px;
+    border-radius:12px;
+    border:2px solid #DDE3F0;
+    font-size:1.05rem;
+  }
+  .numeric-row button{
+    padding:12px 18px;
+    border-radius:12px;
+    border:none;
+    background:var(--celeste);
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .hint{font-size:0.78rem; color:#888; margin-top:6px;}
+
+  #explanation{
+    margin-top:16px;
+    padding:14px 16px;
+    border-radius:12px;
+    background:#F4F6FB;
+    border-left:4px solid var(--celeste);
+    font-size:0.92rem;
+    color:#333;
+    line-height:1.5;
+    display:none;
+  }
+  #explanation.show{display:block;}
+  #next-btn{display:none;}
+  #next-btn.show{display:block;}
+
+  /* --- RESULTS --- */
+  #results-screen{display:none; text-align:center;}
+  #results-screen .big-score{
+    font-size:2.6rem;
+    font-weight:800;
+    color:var(--azul);
+    margin:6px 0 2px;
+  }
+  #results-screen .sub{color:#666; font-size:0.95rem; margin-bottom:6px;}
+  .medal{font-size:3rem; margin:6px 0;}
+  #results-detail{
+    text-align:left;
+    margin-top:18px;
+    max-height:230px;
+    overflow-y:auto;
+    border-top:1px solid #eee;
+    padding-top:12px;
+  }
+  .result-row{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    font-size:0.85rem;
+    border-bottom:1px dashed #eee;
+  }
+  .result-row .ok{color:var(--verde); font-weight:700;}
+  .result-row .bad{color:var(--rojo); font-weight:700;}
+  footer{
+    text-align:center;
+    font-size:0.72rem;
+    color:#999;
+    padding:10px 0 4px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h1>🧮 Desafío de Fracciones Heterogéneas</h1>
+    <p>I.E.P. Wise House School · Aritmética · 4to de Primaria</p>
+  </header>
+  <div class="content">
+
+    <!-- START -->
+    <div id="start-screen">
+      <p>Pon a prueba lo que aprendiste sobre <strong>fracciones heterogéneas</strong>: sumar, restar y resolver problemas usando el M.C.M.</p>
+      <p>Cada partida tiene <strong>10 preguntas al azar</strong>. ¡Puedes jugar todas las veces que quieras para mejorar tu puntaje! 🏆</p>
+      <button class="btn" id="start-btn">Empezar juego</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz-screen" style="display:none;">
+      <div id="hud">
+        <span id="hud-progress">Pregunta 1/10</span>
+        <span>⭐ Puntos: <span id="hud-score">0</span></span>
+        <span class="streak">🔥 Racha: <span id="hud-streak">0</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="badge" id="q-category">CATEGORÍA</div>
+      <div id="question-text">Pregunta...</div>
+
+      <div class="options" id="options-container"></div>
+
+      <div class="numeric-row" id="numeric-container" style="display:none;">
+        <input type="text" id="numeric-input" placeholder="Ej: 5/8">
+        <button id="numeric-submit">Responder</button>
+      </div>
+      <div class="hint" id="numeric-hint" style="display:none;">Escribe la fracción como a/b (ej: 3/4)</div>
+
+      <div id="explanation"></div>
+      <button class="btn" id="next-btn">Siguiente pregunta →</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results-screen">
+      <div class="medal" id="medal">🏅</div>
+      <div class="big-score" id="final-score">0 / 10</div>
+      <div class="sub" id="final-message">¡Buen trabajo!</div>
+      <div class="sub">Mejor racha: <strong id="final-streak">0</strong> 🔥</div>
+      <button class="btn retry" id="retry-btn">Jugar de nuevo</button>
+      <div id="results-detail"></div>
+    </div>
+
+  </div>
+  <footer>Hoy pequeños emprendedores, mañana grandes líderes</footer>
+</div>
+
+<script>
+// ===================== BANCO DE PREGUNTAS =====================
+const BANK = [
+  {
+    cat: "Definición",
+    type: "mc",
+    q: "¿Qué son las fracciones heterogéneas?",
+    options: [
+      "Fracciones con el mismo denominador",
+      "Fracciones con distinto denominador",
+      "Fracciones que valen 1",
+      "Fracciones sin numerador"
+    ],
+    correct: 1,
+    exp: "Las fracciones heterogéneas son aquellas que tienen denominadores diferentes, por ejemplo 1/2 y 1/3."
+  },
+  {
+    cat: "Definición",
+    type: "mc",
+    q: "¿Qué necesitamos hallar antes de sumar fracciones heterogéneas?",
+    options: ["El M.C.D.", "El M.C.M. de los denominadores", "El doble del numerador", "La mitad del denominador"],
+    correct: 1,
+    exp: "Se halla el M.C.M. (mínimo común múltiplo) de los denominadores para convertir las fracciones a un denominador común."
+  },
+  {
+    cat: "Cálculo",
+    type: "mc",
+    q: "1/2 + 1/3 = ?",
+    options: ["2/5", "5/6", "1/5", "3/6"],
+    correct: 1,
+    exp: "M.C.M.(2,3)=6 → 1/2=3/6 y 1/3=2/6. Entonces 3/6 + 2/6 = 5/6."
+  },
+  {
+    cat: "Cálculo",
+    type: "mc",
+    q: "1/4 + 2/5 = ?",
+    options: ["3/9", "13/20", "3/20", "6/9"],
+    correct: 1,
+    exp: "M.C.M.(4,5)=20 → 1/4=5/20 y 2/5=8/20. Entonces 5/20 + 8/20 = 13/20."
+  },
+  {
+    cat: "Cálculo",
+    type: "numeric",
+    q: "Calcula: 1/5 + 3/8 (escribe el resultado como fracción a/b, sin simplificar si no es posible)",
+    answer: "23/40",
+    exp: "M.C.M.(5,8)=40 → 1/5=8/40 y 3/8=15/40. Entonces 8/40 + 15/40 = 23/40."
+  },
+  {
+    cat: "Cálculo",
+    type: "mc",
+    q: "3/4 − 1/6 = ?",
+    options: ["2/2", "7/12", "2/12", "4/10"],
+    correct: 1,
+    exp: "M.C.M.(4,6)=12 → 3/4=9/12 y 1/6=2/12. Entonces 9/12 − 2/12 = 7/12."
+  },
+  {
+    cat: "Cálculo",
+    type: "numeric",
+    q: "Calcula: 5/6 − 1/4 (resultado como a/b)",
+    answer: "7/12",
+    exp: "M.C.M.(6,4)=12 → 5/6=10/12 y 1/4=3/12. Entonces 10/12 − 3/12 = 7/12."
+  },
+  {
+    cat: "Comparación",
+    type: "mc",
+    q: "¿Cuál de estas parejas de fracciones es HOMOGÉNEA (no heterogénea)?",
+    options: ["1/3 y 1/5", "2/7 y 3/7", "1/2 y 1/4", "3/8 y 1/6"],
+    correct: 1,
+    exp: "2/7 y 3/7 tienen el mismo denominador (7), por eso son homogéneas."
+  },
+  {
+    cat: "Comparación",
+    type: "mc",
+    q: "Para sumar fracciones HOMOGÉNEAS, ¿qué se hace?",
+    options: [
+      "Se suman numeradores y denominadores",
+      "Se busca el M.C.M. siempre",
+      "Se suman solo los numeradores y se deja el mismo denominador",
+      "No se pueden sumar"
+    ],
+    correct: 2,
+    exp: "En fracciones homogéneas el denominador ya es igual, así que solo se suman los numeradores."
+  },
+  {
+    cat: "Problema aplicado",
+    type: "mc",
+    q: "Gasté 1/4 de mi ahorro en una entrada y 2/5 en golosinas. ¿Qué parte de mi ahorro me queda?",
+    options: ["13/20", "7/20", "3/20", "1/20"],
+    correct: 1,
+    exp: "Gastado: 1/4+2/5 = 5/20+8/20 = 13/20. Queda: 1 − 13/20 = 7/20."
+  },
+  {
+    cat: "Problema aplicado",
+    type: "numeric",
+    q: "Después de comprar un regalo me quedé con 3/8 de lo que tenía. ¿Qué fracción gasté? (a/b)",
+    answer: "5/8",
+    exp: "Si me quedan 3/8, gasté 1 − 3/8 = 5/8 de lo que tenía."
+  },
+  {
+    cat: "Problema aplicado",
+    type: "mc",
+    q: "Son las 2 de la tarde (14 horas del día). ¿Qué fracción del día ya pasó?",
+    options: ["7/12", "1/2", "2/24", "5/12"],
+    correct: 0,
+    exp: "El día tiene 24 horas. 14/24 se simplifica dividiendo entre 2: 7/12."
+  },
+  {
+    cat: "Problema aplicado",
+    type: "mc",
+    q: "Un estadio se llenó 1/5 en la primera hora y 3/8 más en la siguiente. ¿Qué parte falta llenar?",
+    options: ["17/40", "23/40", "1/3", "8/13"],
+    correct: 0,
+    exp: "Lleno: 1/5+3/8 = 8/40+15/40 = 23/40. Falta: 1 − 23/40 = 17/40."
+  },
+  {
+    cat: "Problema aplicado",
+    type: "numeric",
+    q: "Luis gastó 5/6 de su ahorro y le quedaron 80 soles. ¿Cuánto tenía al inicio? (solo el número)",
+    answer: "480",
+    exp: "Si 1/6 equivale a 80 soles, el total (6/6) es 80 × 6 = 480 soles."
+  },
+  {
+    cat: "Problema aplicado",
+    type: "numeric",
+    q: "Después de gastar 25 soles, me quedé con 2/7 de lo que tenía. ¿Cuánto tenía al inicio? (solo el número)",
+    answer: "35",
+    exp: "Gasté 5/7 del total, y eso equivale a 25 soles. Entonces 1/7 = 5 soles, y el total (7/7) = 35 soles."
+  },
+  {
+    cat: "Cálculo",
+    type: "mc",
+    q: "2/3 + 1/6 = ?",
+    options: ["3/9", "5/6", "3/6", "1/2"],
+    correct: 1,
+    exp: "M.C.M.(3,6)=6 → 2/3=4/6. Entonces 4/6 + 1/6 = 5/6."
+  },
+  {
+    cat: "Definición",
+    type: "mc",
+    q: "¿Cuál de estas parejas es un ejemplo de fracciones heterogéneas?",
+    options: ["2/5 y 4/5", "1/3 y 1/3", "1/2 y 1/3", "3/9 y 6/9"],
+    correct: 2,
+    exp: "1/2 y 1/3 tienen denominadores distintos (2 y 3), por eso son heterogéneas."
+  }
+];
+
+// ===================== ESTADO DEL JUEGO =====================
+const TOTAL_QUESTIONS = 10;
+let quiz = [];
+let currentIndex = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let answered = false;
+let detailLog = [];
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function normalizeFraction(str){
+  return str.replace(/\s+/g,"").replace(",", ".");
+}
+
+function fractionsEqual(userStr, answerStr){
+  const u = normalizeFraction(userStr);
+  const a = normalizeFraction(answerStr);
+  if(u === a) return true;
+  // try numeric equivalence for a/b vs a/b forms (handles unsimplified equal fractions)
+  const parse = (s) => {
+    if(s.includes("/")){
+      const [n,d] = s.split("/").map(Number);
+      if(!isNaN(n) && !isNaN(d) && d !== 0) return n/d;
+    } else if(!isNaN(Number(s))){
+      return Number(s);
+    }
+    return null;
+  };
+  const uv = parse(u), av = parse(a);
+  if(uv === null || av === null) return false;
+  return Math.abs(uv - av) < 0.0001;
+}
+
+document.getElementById("start-btn").addEventListener("click", startGame);
+document.getElementById("retry-btn").addEventListener("click", startGame);
+document.getElementById("next-btn").addEventListener("click", nextQuestion);
+document.getElementById("numeric-submit").addEventListener("click", () => submitNumeric());
+document.getElementById("numeric-input").addEventListener("keydown", (e) => { if(e.key === "Enter") submitNumeric(); });
+
+function startGame(){
+  quiz = shuffle(BANK).slice(0, TOTAL_QUESTIONS);
+  currentIndex = 0;
+  score = 0;
+  streak = 0;
+  bestStreak = 0;
+  detailLog = [];
+  document.getElementById("start-screen").style.display = "none";
+  document.getElementById("results-screen").style.display = "none";
+  document.getElementById("quiz-screen").style.display = "block";
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = quiz[currentIndex];
+  document.getElementById("hud-progress").textContent = `Pregunta ${currentIndex+1}/${quiz.length}`;
+  document.getElementById("hud-score").textContent = score;
+  document.getElementById("hud-streak").textContent = streak;
+  document.getElementById("progress-fill").style.width = `${(currentIndex/quiz.length)*100}%`;
+  document.getElementById("q-category").textContent = q.cat;
+  document.getElementById("question-text").textContent = q.q;
+  document.getElementById("explanation").classList.remove("show");
+  document.getElementById("explanation").textContent = "";
+  document.getElementById("next-btn").classList.remove("show");
+
+  const optsContainer = document.getElementById("options-container");
+  const numContainer = document.getElementById("numeric-container");
+  const numHint = document.getElementById("numeric-hint");
+  optsContainer.innerHTML = "";
+
+  if(q.type === "mc"){
+    numContainer.style.display = "none";
+    numHint.style.display = "none";
+    optsContainer.style.display = "flex";
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => selectOption(idx, btn));
+      optsContainer.appendChild(btn);
+    });
+  } else {
+    optsContainer.style.display = "none";
+    numContainer.style.display = "flex";
+    numHint.style.display = "block";
+    document.getElementById("numeric-input").value = "";
+    document.getElementById("numeric-input").disabled = false;
+  }
+}
+
+function selectOption(idx, btnEl){
+  if(answered) return;
+  answered = true;
+  const q = quiz[currentIndex];
+  const correct = idx === q.correct;
+  const allBtns = document.querySelectorAll(".option-btn");
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if(i === q.correct) b.classList.add("correct");
+    else if(i === idx && !correct) b.classList.add("incorrect");
+  });
+  registerAnswer(correct, q);
+}
+
+function submitNumeric(){
+  if(answered) return;
+  const val = document.getElementById("numeric-input").value.trim();
+  if(!val) return;
+  const q = quiz[currentIndex];
+  const correct = fractionsEqual(val, q.answer);
+  document.getElementById("numeric-input").disabled = true;
+  document.getElementById("numeric-submit").disabled = true;
+  answered = true;
+  registerAnswer(correct, q, val);
+}
+
+function registerAnswer(correct, q, userVal){
+  if(correct){
+    score += 10;
+    streak += 1;
+    bestStreak = Math.max(bestStreak, streak);
+  } else {
+    streak = 0;
+  }
+  const exp = document.getElementById("explanation");
+  exp.classList.add("show");
+  exp.innerHTML = (correct ? "✅ <strong>¡Correcto!</strong> " : "❌ <strong>No es correcto.</strong> ") + q.exp;
+  document.getElementById("next-btn").classList.add("show");
+  document.getElementById("hud-score").textContent = score;
+  document.getElementById("hud-streak").textContent = streak;
+
+  detailLog.push({
+    question: q.q,
+    correct: correct,
+    correctAnswer: q.type === "mc" ? q.options[q.correct] : q.answer,
+    userAnswer: q.type === "mc" ? (userVal !== undefined ? userVal : "") : userVal
+  });
+}
+
+function nextQuestion(){
+  currentIndex++;
+  if(currentIndex >= quiz.length){
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults(){
+  document.getElementById("quiz-screen").style.display = "none";
+  document.getElementById("results-screen").style.display = "block";
+  document.getElementById("final-score").textContent = `${score/10} / ${quiz.length}`;
+  document.getElementById("final-streak").textContent = bestStreak;
+
+  const pct = (score/10) / quiz.length;
+  let medal = "🥉", msg = "¡Sigue practicando, tú puedes! 💪";
+  if(pct === 1){ medal = "🏆"; msg = "¡Puntaje perfecto! Eres un experto en fracciones heterogéneas."; }
+  else if(pct >= 0.8){ medal = "🥇"; msg = "¡Excelente trabajo! Dominas muy bien el tema."; }
+  else if(pct >= 0.6){ medal = "🥈"; msg = "¡Buen trabajo! Vas por muy buen camino."; }
+  document.getElementById("medal").textContent = medal;
+  document.getElementById("final-message").textContent = msg;
+
+  const detailDiv = document.getElementById("results-detail");
+  detailDiv.innerHTML = "";
+  detailLog.forEach((r, i) => {
+    const row = document.createElement("div");
+    row.className = "result-row";
+    row.innerHTML = `<span>${i+1}. ${r.question.length > 45 ? r.question.slice(0,45)+"…" : r.question}</span><span class="${r.correct ? "ok":"bad"}">${r.correct ? "✔ Correcto" : "✘ Rpta: "+r.correctAnswer}</span>`;
+    detailDiv.appendChild(row);
+  });
+}
+</script>
+</body>
+</html>
